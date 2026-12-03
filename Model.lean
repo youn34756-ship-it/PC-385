@@ -9,34 +9,28 @@ open scoped ENNReal InnerProductSpace lp
 noncomputable section
 namespace QuantumIllumination
 
-abbrev SignalMemory := lp (fun _ : ℕ × ℕ => ℂ) 2
+abbrev SignalMemory := ℓ²(ℕ × ℕ, ℂ)
 abbrev BathHistory (steps : ℕ) := Fin steps → ℕ × ℕ
 
 def thermalWeight (mean : ℝ) (occupation : ℕ) : ℝ :=
-  let normalizer := 1 + mean
-  (mean / normalizer)^occupation / normalizer
+  (mean/(1+mean))^occupation/(1+mean)
 
 def beamSplitter (eta : ℝ) (signal env returned lost : ℕ) : ℝ :=
   if returned + lost = signal + env then
-    let pass := Real.sqrt eta
-    let reflect := Real.sqrt (1 - eta)
-    let fock := fun k : ℕ => (Nat.factorial k : ℝ)
-    let factor := Real.sqrt (fock returned * fock lost / (fock signal * fock env))
-    factor * ∑ a ∈ Finset.range (signal+1), ∑ b ∈ Finset.range (env+1),
+    √((returned.factorial : ℝ)*lost.factorial / ((signal.factorial : ℝ)*env.factorial)) *
+      ∑ a ∈ Finset.range (signal+1), ∑ b ∈ Finset.range (env+1),
       if a+b=returned then
         (Nat.choose signal a : ℝ) * Nat.choose env b *
-          pass^(a+(env-b)) * (-reflect)^(signal-a) * reflect^b
+          (√eta)^(a+(env-b)) * (-(√(1-eta)))^(signal-a) * (√(1-eta))^b
       else 0
   else 0
 
 def returnAmplitude (eta noise : ℝ) (hidden : ℕ × ℕ)
     (v : SignalMemory) (out reg : ℕ) : ℂ :=
-  match hidden with
-  | (lost, occupation) =>
-    let input := out + lost - occupation
-    let amp := beamSplitter eta input occupation out lost
-    let mass := thermalWeight (noise / (1-eta)) occupation
-    Complex.ofReal (Real.sqrt mass * amp) * v (input,reg)
+  let (lost,occupation) := hidden
+  let input := out + lost - occupation
+  ((√(thermalWeight (noise/(1-eta)) occupation) * beamSplitter eta input occupation out lost : ℝ) : ℂ) *
+    v (input,reg)
 
 def signalPhotonMean {k : ℕ} (state : BathHistory k → SignalMemory) : ℝ≥0∞ :=
   ∑' history, ∑' idx : ℕ × ℕ,
@@ -66,17 +60,14 @@ structure HypothesisRun {steps : ℕ} (policy : AdaptiveProtocol steps) (eta noi
 
 def outcomeProbability {k : ℕ} (op : SignalMemory →L[ℂ] SignalMemory)
     (branches : BathHistory k → SignalMemory) : ℝ≥0∞ :=
-  ∑' h, let state := branches h
-        ENNReal.ofReal (inner ℂ state (op state)).re
+  ∑' h, ENNReal.ofReal (inner ℂ (branches h) (op (branches h))).re
 
 def equalPriorError {steps : ℕ} {policy : AdaptiveProtocol steps} {eta noise budget : ℝ}
     (nullRun : HypothesisRun policy 0 noise budget)
     (altRun : HypothesisRun policy eta noise budget) : ℝ≥0∞ :=
-  let i := Fin.last steps
-  let reject := ContinuousLinearMap.id ℂ SignalMemory - policy.accept
-  let fp := outcomeProbability policy.accept (nullRun.returned i)
-  let fn := outcomeProbability reject (altRun.returned i)
-  (fp+fn)/2
+  (outcomeProbability policy.accept (nullRun.returned (Fin.last steps)) +
+    outcomeProbability (ContinuousLinearMap.id ℂ SignalMemory - policy.accept)
+      (altRun.returned (Fin.last steps))) / 2
 
 end QuantumIllumination
 end

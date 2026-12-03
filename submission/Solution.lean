@@ -9,34 +9,28 @@ open scoped ENNReal InnerProductSpace lp
 noncomputable section
 namespace QuantumIllumination
 
-abbrev SignalMemory := lp (fun _ : ℕ × ℕ => ℂ) 2
+abbrev SignalMemory := ℓ²(ℕ × ℕ, ℂ)
 abbrev BathHistory (steps : ℕ) := Fin steps → ℕ × ℕ
 
 def thermalWeight (mean : ℝ) (occupation : ℕ) : ℝ :=
-  let normalizer := 1 + mean
-  (mean / normalizer)^occupation / normalizer
+  (mean/(1+mean))^occupation/(1+mean)
 
 def beamSplitter (eta : ℝ) (signal env returned lost : ℕ) : ℝ :=
   if returned + lost = signal + env then
-    let pass := Real.sqrt eta
-    let reflect := Real.sqrt (1 - eta)
-    let fock := fun k : ℕ => (Nat.factorial k : ℝ)
-    let factor := Real.sqrt (fock returned * fock lost / (fock signal * fock env))
-    factor * ∑ a ∈ Finset.range (signal+1), ∑ b ∈ Finset.range (env+1),
+    √((returned.factorial : ℝ)*lost.factorial / ((signal.factorial : ℝ)*env.factorial)) *
+      ∑ a ∈ Finset.range (signal+1), ∑ b ∈ Finset.range (env+1),
       if a+b=returned then
         (Nat.choose signal a : ℝ) * Nat.choose env b *
-          pass^(a+(env-b)) * (-reflect)^(signal-a) * reflect^b
+          (√eta)^(a+(env-b)) * (-(√(1-eta)))^(signal-a) * (√(1-eta))^b
       else 0
   else 0
 
 def returnAmplitude (eta noise : ℝ) (hidden : ℕ × ℕ)
     (v : SignalMemory) (out reg : ℕ) : ℂ :=
-  match hidden with
-  | (lost, occupation) =>
-    let input := out + lost - occupation
-    let amp := beamSplitter eta input occupation out lost
-    let mass := thermalWeight (noise / (1-eta)) occupation
-    Complex.ofReal (Real.sqrt mass * amp) * v (input,reg)
+  let (lost,occupation) := hidden
+  let input := out + lost - occupation
+  ((√(thermalWeight (noise/(1-eta)) occupation) * beamSplitter eta input occupation out lost : ℝ) : ℂ) *
+    v (input,reg)
 
 def signalPhotonMean {k : ℕ} (state : BathHistory k → SignalMemory) : ℝ≥0∞ :=
   ∑' history, ∑' idx : ℕ × ℕ,
@@ -66,17 +60,14 @@ structure HypothesisRun {steps : ℕ} (policy : AdaptiveProtocol steps) (eta noi
 
 def outcomeProbability {k : ℕ} (op : SignalMemory →L[ℂ] SignalMemory)
     (branches : BathHistory k → SignalMemory) : ℝ≥0∞ :=
-  ∑' h, let state := branches h
-        ENNReal.ofReal (inner ℂ state (op state)).re
+  ∑' h, ENNReal.ofReal (inner ℂ (branches h) (op (branches h))).re
 
 def equalPriorError {steps : ℕ} {policy : AdaptiveProtocol steps} {eta noise budget : ℝ}
     (nullRun : HypothesisRun policy 0 noise budget)
     (altRun : HypothesisRun policy eta noise budget) : ℝ≥0∞ :=
-  let i := Fin.last steps
-  let reject := ContinuousLinearMap.id ℂ SignalMemory - policy.accept
-  let fp := outcomeProbability policy.accept (nullRun.returned i)
-  let fn := outcomeProbability reject (altRun.returned i)
-  (fp+fn)/2
+  (outcomeProbability policy.accept (nullRun.returned (Fin.last steps)) +
+    outcomeProbability (ContinuousLinearMap.id ℂ SignalMemory - policy.accept)
+      (altRun.returned (Fin.last steps))) / 2
 
 end QuantumIllumination
 end
@@ -289,7 +280,6 @@ private theorem one_amp (b : ℕ) :
   | zero => norm_num [beamSplitter, sqrt_quarter]
   | succ n =>
     unfold beamSplitter
-    dsimp only
     rw [ite_eq_left rfl, Finset.sum_range_succ _ 1, Finset.sum_range_succ _ 0]
     simp [fac, Finset.sum_ite_eq', Nat.add_comm 1, pow_succ]
     have hs := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 1-1/4)
@@ -407,7 +397,6 @@ private theorem one_interior_amp (r l : ℕ) :
       ((1/2:ℝ)^l * Real.sqrt (3/4)^r *
       (((r+l+1).choose r:ℝ)/4 - 3*((r+l+1).choose (r+1):ℝ)/4)) := by
   unfold beamSplitter
-  dsimp only
   rw [ite_eq_left (by omega), Finset.sum_range_succ _ 1, Finset.sum_range_succ _ 0]
   have hq : Real.sqrt (1/4:ℝ) = 1/2 := by rw [Real.sqrt_eq_iff_eq_sq] <;> norm_num
   have hd := Real.sq_sqrt (by norm_num : 0 ≤ (3/4:ℝ))
@@ -469,7 +458,6 @@ private theorem one_left_sq (b : ℕ) : beamSplitter (1/4) 1 b 0 (b+1)^2 =
   have ha : beamSplitter (1/4) 1 b 0 (b+1) =
       Real.sqrt ((b:ℝ)+1) * (Real.sqrt (1/4)^b * -Real.sqrt (3/4)) := by
     unfold beamSplitter
-    dsimp only
     rw [ite_eq_left (by omega),sum_range_succ _ 1,sum_range_succ _ 0]
     simp [Nat.factorial_succ, fac, Finset.sum_ite_eq', Nat.add_comm 1]
     norm_num
@@ -484,7 +472,6 @@ private theorem one_right_sq (b : ℕ) : beamSplitter (1/4) 1 b (b+1) 0^2 =
   have ha : beamSplitter (1/4) 1 b (b+1) 0 =
       Real.sqrt ((b:ℝ)+1) * (Real.sqrt (1/4) * Real.sqrt (3/4)^b) := by
     unfold beamSplitter
-    dsimp only
     rw [ite_eq_left (by omega),sum_range_succ _ 1,sum_range_succ _ 0]
     simp [Nat.factorial_succ, fac, Finset.sum_ite_eq', Nat.add_comm 1]
     norm_num
@@ -538,7 +525,6 @@ theorem present_sector_unit (m b : ℕ) (hm : m ≤ 1) :
 theorem absent_amp (m b r l : ℕ) :
     beamSplitter 0 m b r l = if (r,l)=(b,m) then (-1:ℝ)^m else 0 := by
   unfold beamSplitter
-  dsimp only
   by_cases hc : r+l=m+b
   · rw [ite_eq_left hc, Finset.sum_eq_single_of_mem 0 (by simp)]
     · rw [Finset.sum_eq_single_of_mem b (by simp)]
@@ -1725,7 +1711,7 @@ open QuantumIllumination in
 theorem adaptive_beats_parallel_bound :
     ∃ (r b u e : ℝ), 0 < r ∧ r < 1 ∧ 0 < b ∧ 0 < u ∧
       -u * Real.log (1-r/(b+1)) < e ∧
-      ∃ n₀ : ℕ, ∀ n ≥ n₀, ∃ (p : AdaptiveProtocol n)
+      ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∃ (p : AdaptiveProtocol n)
         (h₀ : HypothesisRun p 0 b u) (h₁ : HypothesisRun p r b u),
         equalPriorError h₀ h₁ ≤ ENNReal.ofReal (Real.exp (-((n+1 : ℕ) : ℝ)*e)) := by
   refine ⟨1/4,1/100,1/256,1/768,by norm_num,by norm_num,by norm_num,by norm_num,

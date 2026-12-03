@@ -76,7 +76,6 @@ private theorem one_interior_amp (r l : ℕ) :
       ((1/2:ℝ)^l * Real.sqrt (3/4)^r *
       (((r+l+1).choose r:ℝ)/4 - 3*((r+l+1).choose (r+1):ℝ)/4)) := by
   unfold beamSplitter
-  dsimp only
   rw [ite_eq_left (by omega), Finset.sum_range_succ _ 1, Finset.sum_range_succ _ 0]
   have hq : Real.sqrt (1/4:ℝ) = 1/2 := by rw [Real.sqrt_eq_iff_eq_sq] <;> norm_num
   have hd := Real.sq_sqrt (by norm_num : 0 ≤ (3/4:ℝ))
@@ -138,7 +137,6 @@ private theorem one_left_sq (b : ℕ) : beamSplitter (1/4) 1 b 0 (b+1)^2 =
   have ha : beamSplitter (1/4) 1 b 0 (b+1) =
       Real.sqrt ((b:ℝ)+1) * (Real.sqrt (1/4)^b * -Real.sqrt (3/4)) := by
     unfold beamSplitter
-    dsimp only
     rw [ite_eq_left (by omega),sum_range_succ _ 1,sum_range_succ _ 0]
     simp [Nat.factorial_succ, fac, Finset.sum_ite_eq', Nat.add_comm 1]
     norm_num
@@ -153,7 +151,6 @@ private theorem one_right_sq (b : ℕ) : beamSplitter (1/4) 1 b (b+1) 0^2 =
   have ha : beamSplitter (1/4) 1 b (b+1) 0 =
       Real.sqrt ((b:ℝ)+1) * (Real.sqrt (1/4) * Real.sqrt (3/4)^b) := by
     unfold beamSplitter
-    dsimp only
     rw [ite_eq_left (by omega),sum_range_succ _ 1,sum_range_succ _ 0]
     simp [Nat.factorial_succ, fac, Finset.sum_ite_eq', Nat.add_comm 1]
     norm_num
@@ -207,7 +204,6 @@ theorem present_sector_unit (m b : ℕ) (hm : m ≤ 1) :
 theorem absent_amp (m b r l : ℕ) :
     beamSplitter 0 m b r l = if (r,l)=(b,m) then (-1:ℝ)^m else 0 := by
   unfold beamSplitter
-  dsimp only
   by_cases hc : r+l=m+b
   · rw [ite_eq_left hc, Finset.sum_eq_single_of_mem 0 (by simp)]
     · rw [Finset.sum_eq_single_of_mem b (by simp)]

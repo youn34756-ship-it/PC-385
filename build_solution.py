@@ -11,7 +11,7 @@ TARGET = """open QuantumIllumination in
 theorem adaptive_beats_parallel_bound :
     ∃ (r b u e : ℝ), 0 < r ∧ r < 1 ∧ 0 < b ∧ 0 < u ∧
       -u * Real.log (1-r/(b+1)) < e ∧
-      ∃ n₀ : ℕ, ∀ n ≥ n₀, ∃ (p : AdaptiveProtocol n)
+      ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∃ (p : AdaptiveProtocol n)
         (h₀ : HypothesisRun p 0 b u) (h₁ : HypothesisRun p r b u),
         equalPriorError h₀ h₁ ≤ ENNReal.ofReal (Real.exp (-((n+1 : ℕ) : ℝ)*e)) := by
   refine ⟨1/4,1/100,1/256,1/768,by norm_num,by norm_num,by norm_num,by norm_num,

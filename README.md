@@ -12,4 +12,4 @@ The official intake can read [submission/Solution.lean](submission/Solution.lean
 PC_SUBMISSION="$PWD/submission" PC_VERIFIER_LOGS="$(mktemp -d)" python3 -I "$TASK/tests/run_check.py"
 ```
 
-To rebuild the standalone file from the repository modules, run `python3 build_solution.py submission/Solution.lean`. Its SHA-256 is `950549b3de8e19b393ef24b9133a14fc4566ecb5b5e5b937c80d7c0f9891c6c2`. [Channel and protocol interface](Model.lean) · [Final protocol and error bound](Conclusion.lean)
+To rebuild the standalone file from the repository modules, run `python3 build_solution.py submission/Solution.lean`. Its SHA-256 is `9308d50b593a455c4694195a2523fb3cf880d8b9e1531d8f6cb4c31971c18af3`. [Channel and protocol interface](Model.lean) · [Final protocol and error bound](Conclusion.lean)

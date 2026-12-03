@@ -72,6 +72,7 @@ theorem outcome_as_expectation (M k : ℕ) (t yes : Bool) :
   apply tsum_congr
   intro h
   let v := returnedBranch M k (theta t) (1/100) h
+  change ENNReal.ofReal (inner ℂ v (eventEffect (k+1) yes v)).re = _
   have hs := event_weight (k+1) yes v
   rw [← hs.tsum_eq,ENNReal.ofReal_tsum_of_nonneg (by intro j; split <;> positivity) hs.summable,
     ← Nat.pairEquiv.tsum_eq (fun a => recordWeight M t (k+1) h a *

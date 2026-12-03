@@ -1,4 +1,4 @@
-import Challenge
+import Model
 
 open QuantumIllumination
 open scoped InnerProductSpace lp

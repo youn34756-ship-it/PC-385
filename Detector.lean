@@ -1,4 +1,4 @@
-import Challenge
+import Model
 
 namespace PC385
 open QuantumIllumination
@@ -19,6 +19,7 @@ private theorem one_amp (b : ℕ) :
   | zero => norm_num [beamSplitter, sqrt_quarter]
   | succ n =>
     unfold beamSplitter
+    dsimp only
     rw [ite_eq_left rfl, Finset.sum_range_succ _ 1, Finset.sum_range_succ _ 0]
     simp [fac, Finset.sum_ite_eq', Nat.add_comm 1, pow_succ]
     have hs := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 1-1/4)

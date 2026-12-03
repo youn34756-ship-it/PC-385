@@ -6,12 +6,10 @@ The unmodified official Lean 4.35.0 comparator accepted `adaptive_beats_parallel
 
 ## Reproduce the check
 
-Use the Linux environment provided for PC-385. The official task files used here are from revision `d7cc5a3a65a28bb5ae9d34a018a42f370c3436a9`. From this repository, point `TASK` at the downloaded PC-000385 task directory, then run the following commands. The assembly script takes the frozen definitions and theorem statement from the local task and adds the proofs from this repository. [Official task package](https://huggingface.co/datasets/OpenPhysics-Bench/physics-commons-tasks/tree/d7cc5a3a65a28bb5ae9d34a018a42f370c3436a9/tasks/PC-000385)
+The official intake can read [submission/Solution.lean](submission/Solution.lean) directly. Use the Linux environment provided for PC-385 and point `TASK` at the downloaded PC-000385 task directory. The local checker uses dataset revision `d7cc5a3a65a28bb5ae9d34a018a42f370c3436a9`. [Official task package](https://huggingface.co/datasets/OpenPhysics-Bench/physics-commons-tasks/tree/d7cc5a3a65a28bb5ae9d34a018a42f370c3436a9/tasks/PC-000385)
 
 ```sh
-python3 build_solution.py "$TASK/tests/verifier/lean/Challenge.lean" submission/Solution.lean
-sha256sum submission/Solution.lean
 PC_SUBMISSION="$PWD/submission" PC_VERIFIER_LOGS="$(mktemp -d)" python3 -I "$TASK/tests/run_check.py"
 ```
 
-Checked submission SHA-256 is `fdf18af56a084f362d13b871d7e4a2d3cb992ecf4713acce09071960052c0cd8`. [Final protocol and energy/error witnesses](Conclusion.lean)
+To rebuild the standalone file from the repository modules, run `python3 build_solution.py submission/Solution.lean`. Its SHA-256 is `950549b3de8e19b393ef24b9133a14fc4566ecb5b5e5b937c80d7c0f9891c6c2`. [Channel and protocol interface](Model.lean) · [Final protocol and error bound](Conclusion.lean)

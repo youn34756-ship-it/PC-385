@@ -1,0 +1,1 @@
+{"valid": true, "level": "A", "milestone": "L4", "score": 1, "message": "accepted 1/1: ['adaptive_beats_parallel_bound']; time all:159s"}

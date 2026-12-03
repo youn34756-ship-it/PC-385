@@ -1,6 +1,6 @@
 # PC-385. A fixed-length, two-stage transmitter for thermal quantum illumination
 
-**Claim under the per-use mean-energy constraint of PC-385.** Take reflectivity η=1/4, return background B=1/100, and signal budget N=1/256. For all integers M≥1,000,000 the protocol below has equal-prior error at most exp(−M/768). Its rate exceeds the Nair–Gu parallel converse −N log(1−η/(1+B)). This is a written construction. The official Lean existence theorem has not yet been verified.
+**Claim under the per-use mean-energy constraint of PC-385.** Take reflectivity η=1/4, return background B=1/100, and signal budget N=1/256. For all integers M≥1,000,000 the protocol below has equal-prior error at most exp(−M/768). Its rate exceeds the Nair–Gu parallel converse −N log(1−η/(1+B)). The official comparator accepted the registered existence theorem at L4. [Checker output](check_output.txt)
 
 ## One channel use
 

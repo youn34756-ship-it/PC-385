@@ -9,7 +9,7 @@ MODULES = (
 )
 PROOF = """by
   refine ⟨1/4,1/100,1/256,1/768,by norm_num,by norm_num,by norm_num,by norm_num,
-    PC385.rate_margin,999999,?_⟩
+    (by simpa only [add_comm (1/100 : ℝ) 1] using PC385.rate_margin),999999,?_⟩
   intro n hn
   exact PC385.verified_protocol n (by omega)
 """
